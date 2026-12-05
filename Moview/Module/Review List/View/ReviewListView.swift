@@ -1,0 +1,109 @@
+//
+//  ReviewView.swift
+//  Moview
+//
+//  Created by Deanira Fadrinaldi on 05/12/26.
+//
+
+import SwiftUI
+
+struct ReviewListView: View {
+  @ObservedObject var presenter: ReviewListPresenter
+
+  var body: some View {
+    VStack {
+      StateContainer(
+        isLoading: .constant(presenter.isLoading && presenter.reviews.isEmpty),
+        isError: .constant(presenter.isError && presenter.reviews.isEmpty),
+        error: presenter.error,
+        content: {
+          ScrollView {
+            LazyVStack {
+              ForEach(presenter.reviews) { review in
+                presenter.navigationLinkBuilder(review: review, content: {
+                  ReviewRow(review: review)
+                })
+                .padding(.vertical)
+                .onAppear { presenter.loadMoreIfNeeded(current: review) }
+
+                Divider()
+              }
+
+              footer
+            }
+            .padding(.horizontal)
+          }
+        },
+        onRetry: {
+          presenter.fetchReviews()
+        })
+    }
+    .navigationTitle("Reviews")
+    .navigationBarTitleDisplayMode(.inline)
+    .onAppear {
+      if presenter.reviews.isEmpty && !presenter.isError {
+        presenter.fetchReviews()
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var footer: some View {
+    if presenter.isLoading {
+      ProgressView()
+        .frame(maxWidth: .infinity)
+        .padding()
+    } else if presenter.isError {
+      VStack(spacing: 8) {
+        Text(presenter.error.localizedDescription)
+          .font(.caption)
+          .foregroundColor(.secondary)
+
+        Button {
+          presenter.fetchReviews()
+        } label: {
+          SecondaryButton("Try Again")
+        }
+      }
+      .frame(maxWidth: .infinity)
+      .padding()
+    }
+  }
+}
+
+private struct ReviewRow: View {
+  let review: ReviewModel
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack {
+        Text(review.authorDetails.name)
+          .font(.headline)
+
+        Spacer()
+
+        if let rating = review.authorDetails.rating {
+          HStack(spacing: 4) {
+            Image(systemName: "star.fill")
+              .foregroundColor(.yellow)
+            Text(String(format: "%.1f", rating))
+              .font(.subheadline.weight(.semibold))
+          }
+        }
+      }
+
+      if let date = review.createdAt {
+        Text(date, style: .date)
+          .font(.caption)
+          .foregroundColor(.secondary)
+      }
+
+      Text(review.content)
+        .font(.body)
+        .lineLimit(4)
+        .multilineTextAlignment(.leading)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .contentShape(Rectangle())
+  }
+}

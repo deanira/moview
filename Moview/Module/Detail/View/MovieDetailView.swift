@@ -1,0 +1,198 @@
+//
+//  MovieDetailView.swift
+//  Moview
+//
+//  Created by Deanira Fadrinaldi on 04/12/26.
+//
+
+import SwiftUI
+
+public struct MovieDetailView: View {
+  @ObservedObject var presenter: MovieDetailPresenter
+
+  @State var showAllCasts: Bool = false
+
+  var movie: MovieModel
+
+  public init(
+    presenter: MovieDetailPresenter,
+    movie: MovieModel
+  ) {
+    self.presenter = presenter
+    self.movie = movie
+  }
+
+  public var body: some View {
+    VStack {
+      StateContainer(
+        isLoading: $presenter.isLoadingMovie,
+        isError: $presenter.isMovieError,
+        error: presenter.movieError,
+        content: {
+          ScrollView {
+            BackdropImage(
+              imageUrl: movie.higherResolutionBackdropUrl,
+              fullsize: true,
+              enableBorder: false
+            )
+            .padding(.bottom)
+
+            VStack(alignment: .leading) {
+              MovieHeader(movie, presenter: presenter)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom)
+
+              if let genres = presenter.movie?.genreText,
+                 !genres.isEmpty {
+                MovieCompactDataCell(
+                  title: "Genres",
+                  value: genres
+                )
+                .padding(.bottom, 8)
+              }
+
+              MovieCompactDataCell(
+                title: "Runtime",
+                value: presenter.movie?.runtimeFormatted ?? ""
+              )
+              .padding(.bottom, 8)
+
+              MovieCompactDataCell(
+                title: "Release Date",
+                value: movie.releaseCompleteDate
+              )
+              .padding(.bottom)
+
+              if !movie.overview.isEmpty {
+                MovieDataCell(title: "About This Movie", value: movie.overview)
+                  .padding(.bottom)
+              }
+
+              if !presenter.casts.isEmpty {
+                HStack(alignment: .center) {
+                  TextTitle("Casts")
+
+                  Spacer()
+
+                  Button(action: {
+                    withAnimation {
+                      showAllCasts.toggle()
+                    }
+                  }, label: {
+                    PrimaryButton(showAllCasts ? "Show less" : "Show all" )
+                  })
+                }
+                .padding(.bottom, 4)
+
+                ForEach(presenter.casts.prefix(showAllCasts ? 10 : 5), id: \.id) { cast in
+                  CastComponent(cast: cast)
+                    .padding(.vertical, 4)
+                }
+              }
+
+              if let productionHouse = presenter.movie?.productionCompanyText,
+                 !productionHouse.isEmpty {
+                MovieDataCell(title: "Production House", value: productionHouse)
+                  .padding(.bottom)
+              }
+            }.padding([.bottom, .horizontal])
+          }
+        },
+        onRetry: {
+          presenter.fetchMovieDetail(id: movie.id)
+        })
+    }.onAppear {
+      if movie.id != presenter.movie?.id && !presenter.isMovieError {
+        presenter.fetchMovieDetail(id: movie.id)
+      }
+
+      presenter.fetchCasts(id: movie.id)
+    }.navigationTitle("Movie Detail")
+#if os(iOS)
+      .navigationBarTitleDisplayMode(.inline)
+#endif
+  }
+}
+
+struct MovieHeader: View {
+  @ObservedObject var presenter: MovieDetailPresenter
+
+  var movie: MovieModel
+
+  init(_ movie: MovieModel, presenter: MovieDetailPresenter) {
+    self.movie = movie
+    self.presenter = presenter
+  }
+
+  var body: some View {
+    HStack(alignment: .top) {
+      PosterImage(imageUrl: movie.posterUrl)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.trailing, 12)
+
+      VStack(alignment: .leading) {
+        HStack {
+          TextTitle(movie.title)
+            .fixedSize(horizontal: false, vertical: true)
+
+          Spacer()
+
+          RatingView(movie.voteAverage)
+            .padding(.leading)
+        }
+
+        if let tagline = presenter.movie?.tagline, !tagline.isEmpty {
+          Text(tagline)
+            .font(.system(size: 12))
+            .foregroundColor(.gray)
+            .italic()
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 8)
+        }
+
+        HStack {
+          TextBadge(movie.capitalLanguage)
+
+          if movie.isAdultRated {
+            TextBadge("Adult")
+          }
+        }
+        .padding(.bottom, 8)
+
+        presenter.navigationLinkBuilder(movieId: movie.id) {
+          PrimaryButton("See reviews")
+        }
+      }
+    }
+  }
+}
+
+struct MovieCompactDataCell: View {
+  var title: String
+  var value: String
+
+  var body: some View {
+    HStack {
+      TextTitle(title)
+
+      Spacer()
+
+      TextSubtitle(value)
+    }
+  }
+}
+
+struct MovieDataCell: View {
+  var title: String
+  var value: String
+
+  var body: some View {
+    VStack(alignment: .leading) {
+      TextTitle(title)
+        .padding(.bottom, 4)
+
+      TextSubtitle(value)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}

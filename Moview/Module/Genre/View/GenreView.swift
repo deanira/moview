@@ -1,0 +1,47 @@
+//
+//  GenreSelectionView.swift
+//  Moview
+//
+//  Created by Deanira Fadrinaldi on 04/12/26.
+//
+
+import SwiftUI
+
+public struct GenreView: View {
+  @EnvironmentObject var presenter: GenrePresenter
+
+  private let columns = [
+    GridItem(.flexible(), spacing: 16),
+    GridItem(.flexible(), spacing: 16)
+  ]
+
+  public var body: some View {
+    VStack {
+      StateContainer(
+        isLoading: $presenter.isLoading,
+        isError: $presenter.isError,
+        error: presenter.error,
+        content: {
+          ScrollView {
+            LazyVGrid(columns: columns, spacing: 16) {
+              ForEach(presenter.genres, id: \.id) { genre in
+                presenter.navigationLinkBuilder(genre: genre, content: {
+                  GenreCell(genre: genre)
+                })
+                .buttonStyle(.plain)
+              }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+          }
+        }, onRetry: {
+          presenter.fetchGenres()
+        })
+    }
+    .onAppear {
+      if presenter.genres.isEmpty {
+        presenter.fetchGenres()
+      }
+    }
+  }
+}
