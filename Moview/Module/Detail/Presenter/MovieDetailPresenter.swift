@@ -38,7 +38,7 @@ public class MovieDetailPresenter: ObservableObject {
     self.movieError = EmptyError.empty
 
     detailUseCase.getDetail(id: id)
-      .receive(on: DispatchQueue.main)
+      .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
         switch completion {
@@ -62,7 +62,7 @@ public class MovieDetailPresenter: ObservableObject {
     self.castError = EmptyError.empty
 
     castUseCase.getCast(movieId: id)
-      .receive(on: DispatchQueue.main)
+      .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
         switch completion {

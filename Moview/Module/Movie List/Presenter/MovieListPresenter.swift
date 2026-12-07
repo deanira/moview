@@ -34,7 +34,7 @@ public class MovieListPresenter: ObservableObject {
     self.error = EmptyError.empty
 
     discoverUseCase.getDiscover(genre: genre.id, page: page)
-      .receive(on: DispatchQueue.main)
+      .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
         switch completion {

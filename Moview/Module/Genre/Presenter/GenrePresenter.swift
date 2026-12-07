@@ -33,7 +33,7 @@ public class GenrePresenter: ObservableObject {
     self.error = EmptyError.empty
 
     genreUseCase.getGenre()
-      .receive(on: DispatchQueue.main)
+      .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
         switch completion {

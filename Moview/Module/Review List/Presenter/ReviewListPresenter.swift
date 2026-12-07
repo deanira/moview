@@ -34,7 +34,7 @@ public class ReviewListPresenter: ObservableObject {
     self.error = EmptyError.empty
 
     reviewUseCase.getReviews(movieId: movieId, page: page)
-      .receive(on: DispatchQueue.main)
+      .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
         switch completion {
