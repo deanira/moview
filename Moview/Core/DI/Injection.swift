@@ -32,6 +32,11 @@ final class Injection {
     return ReviewRepository.sharedInstance(remote)
   }
 
+  private func provideVideoRepository() -> VideoRepositoryProtocol {
+    let remote: VideoDataSource = VideoDataSource.shared
+    return VideoRepository.sharedInstance(remote)
+  }
+
   // MARK: - Interactor
   public func provideGenre() -> GenreUseCase {
     let repository = provideGenreRepository()
@@ -58,13 +63,22 @@ final class Injection {
     return ReviewInteractor(repository: repository)
   }
 
+  public func provideVideo() -> VideoUseCase {
+    let repository = provideVideoRepository()
+    return VideoInteractor(repository: repository)
+  }
+
   // MARK: - Presenter
   public func provideGenrePresenter() -> GenrePresenter {
     return GenrePresenter(genreUseCase: provideGenre())
   }
 
   public func provideDetailPresenter() -> MovieDetailPresenter {
-    return MovieDetailPresenter(detailUseCase: provideDetail(), castUseCase: provideCast())
+    return MovieDetailPresenter(
+      detailUseCase: provideDetail(),
+      castUseCase: provideCast(),
+      videoUseCase: provideVideo()
+    )
   }
 
   public func provideMovieListPresenter() -> MovieListPresenter {

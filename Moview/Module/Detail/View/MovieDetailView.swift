@@ -30,12 +30,25 @@ public struct MovieDetailView: View {
         error: presenter.movieError,
         content: {
           ScrollView {
-            BackdropImage(
-              imageUrl: movie.higherResolutionBackdropUrl,
-              fullsize: true,
-              enableBorder: false
-            )
-            .padding(.bottom)
+            StateContainer(
+              isLoading: $presenter.isLoadingTrailer,
+              isError: $presenter.isTrailerError,
+              error: presenter.trailerError,
+              content: {
+                Group {
+                  if let key = presenter.trailerKey {
+                    TrailerView(videoKey: key)
+                  } else {
+                    BackdropImage(
+                      imageUrl: movie.higherResolutionBackdropUrl,
+                      fullsize: true,
+                      enableBorder: false
+                    )
+                  }
+                }
+                .padding(.bottom)
+              },
+              onRetry: { })
 
             VStack(alignment: .leading) {
               MovieHeader(movie, presenter: presenter)
@@ -101,16 +114,16 @@ public struct MovieDetailView: View {
         onRetry: {
           presenter.fetchMovieDetail(id: movie.id)
         })
-    }.onAppear {
-      if movie.id != presenter.movie?.id && !presenter.isMovieError {
+    }
+    .onAppear {
+      if (presenter.movie == nil) && !presenter.isMovieError {
         presenter.fetchMovieDetail(id: movie.id)
+        presenter.fetchCasts(id: movie.id)
+        presenter.fetchTrailer(id: movie.id)
       }
-
-      presenter.fetchCasts(id: movie.id)
-    }.navigationTitle("Movie Detail")
-#if os(iOS)
-      .navigationBarTitleDisplayMode(.inline)
-#endif
+    }
+    .navigationTitle("Movie Detail")
+    .navigationBarTitleDisplayMode(.inline)
   }
 }
 
@@ -194,5 +207,16 @@ struct MovieDataCell: View {
       TextSubtitle(value)
         .fixedSize(horizontal: false, vertical: true)
     }
+  }
+}
+
+struct TrailerView: View {
+  let videoKey: String
+
+  var body: some View {
+    YouTubePlayer(videoKey: videoKey)
+      .id(videoKey)
+      .aspectRatio(16 / 9, contentMode: .fit)
+      .frame(maxWidth: .infinity)
   }
 }

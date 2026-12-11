@@ -39,6 +39,7 @@ public enum Endpoints {
     case search
     case genre
     case reviews(movieId: Int)
+    case videos(movieId: Int)
 
     public var url: String {
       switch self {
@@ -47,6 +48,7 @@ public enum Endpoints {
       case .search: return "\(API.baseUrl)/search/movie"
       case .genre: return "\(API.baseUrl)/genre/movie/list"
       case .reviews(let movieId): return "\(API.baseUrl)/movie/\(movieId)/reviews"
+      case .videos(let movieId): return "\(API.baseUrl)/movie/\(movieId)/videos"
       }
     }
   }

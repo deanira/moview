@@ -10,10 +10,16 @@ import SwiftUI
 
 public class MovieListRouter {
   public func makeDetailView(movie: MovieModel) -> some View {
-    let detailUseCase = Injection.init().provideDetail()
-    let castUseCase = Injection.init().provideCast()
+    let injection = Injection.init()
+    let detailUseCase = injection.provideDetail()
+    let castUseCase = injection.provideCast()
+    let videoUseCase = injection.provideVideo()
 
-    let presenter = MovieDetailPresenter(detailUseCase: detailUseCase, castUseCase: castUseCase)
+    let presenter = MovieDetailPresenter(
+      detailUseCase: detailUseCase,
+      castUseCase: castUseCase,
+      videoUseCase: videoUseCase
+    )
 
     return MovieDetailView(
       presenter: presenter,
