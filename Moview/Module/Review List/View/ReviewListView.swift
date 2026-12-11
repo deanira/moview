@@ -17,22 +17,7 @@ struct ReviewListView: View {
         isError: .constant(presenter.isError && presenter.reviews.isEmpty),
         error: presenter.error,
         content: {
-          ScrollView {
-            LazyVStack {
-              ForEach(presenter.reviews) { review in
-                presenter.navigationLinkBuilder(review: review, content: {
-                  ReviewRow(review: review)
-                })
-                .padding(.vertical)
-                .onAppear { presenter.loadMoreIfNeeded(current: review) }
-
-                Divider()
-              }
-
-              footer
-            }
-            .padding(.horizontal)
-          }
+          content
         },
         onRetry: {
           presenter.fetchReviews()
@@ -43,6 +28,31 @@ struct ReviewListView: View {
     .onAppear {
       if presenter.reviews.isEmpty && !presenter.isError {
         presenter.fetchReviews()
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var content: some View {
+    if presenter.reviews.isEmpty && !presenter.isLoading {
+      Text("There is no review for this movie")
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    } else {
+      ScrollView {
+        LazyVStack {
+          ForEach(presenter.reviews) { review in
+            presenter.navigationLinkBuilder(review: review, content: {
+              ReviewRow(review: review)
+            })
+            .padding(.vertical)
+            .onAppear { presenter.loadMoreIfNeeded(current: review) }
+
+            Divider()
+          }
+
+          footer
+        }
+        .padding(.horizontal)
       }
     }
   }
