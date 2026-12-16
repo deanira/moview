@@ -14,7 +14,7 @@ public struct MoviePageModel: Sendable {
   public var hasNextPage: Bool { page < totalPages }
 }
 
-public struct MovieModel: Equatable, Identifiable {
+public nonisolated struct MovieModel: Equatable, Identifiable, Sendable {
   public let id: Int
   public let posterPath, backdropPath: String
   public let isAdultRated: Bool

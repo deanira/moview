@@ -16,9 +16,7 @@ public class ReviewListPresenter: ObservableObject {
   var movieId: Int?
 
   @Published var reviewsState: DataState<[ReviewModel]> = .idle
-  @Published var reviews: [ReviewModel] = []
-  private var page = 1
-  private var hasNextPage = true
+  @Published var reviewsPaginator = Paginator<ReviewModel>(currentPage: 1)
 
   public init(reviewUseCase: ReviewUseCase) {
     self.reviewUseCase = reviewUseCase
@@ -28,7 +26,7 @@ public class ReviewListPresenter: ObservableObject {
     guard let movieId else { return }
     self.reviewsState = .loading
 
-    reviewUseCase.getReviews(movieId: movieId, page: page)
+    reviewUseCase.getReviews(movieId: movieId, page: reviewsPaginator.currentPage)
       .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
@@ -40,16 +38,14 @@ public class ReviewListPresenter: ObservableObject {
         }
       }, receiveValue: { [weak self] result in
         guard let self else { return }
-        self.reviewsState = .loaded(result.reviews)
-        self.reviews.append(contentsOf: result.reviews)
-        self.hasNextPage = result.hasNextPage
-        self.page += 1
+        self.reviewsState = .loaded([])
+        self.reviewsPaginator = reviewsPaginator.receiving(result.reviews, hasMore: result.hasNextPage)
       })
       .store(in: &cancellables)
   }
 
   func loadMoreIfNeeded(current review: ReviewModel) {
-    guard reviews.suffix(3).contains(where: { $0.id == review.id }) && hasNextPage else { return }
+    guard reviewsPaginator.shouldLoadMore(current: review) else { return }
     fetchReviews()
   }
 

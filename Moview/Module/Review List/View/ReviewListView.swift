@@ -13,8 +13,8 @@ struct ReviewListView: View {
   var body: some View {
     VStack {
       StateContainer(
-        isLoading: presenter.reviewsState.isLoading && presenter.reviews.isEmpty,
-        isError: presenter.reviewsState.isFailed && presenter.reviews.isEmpty,
+        isLoading: presenter.reviewsState.isLoading && presenter.reviewsPaginator.items.isEmpty,
+        isError: presenter.reviewsState.isFailed && presenter.reviewsPaginator.items.isEmpty,
         error: presenter.reviewsState.error,
         content: {
           content
@@ -26,7 +26,7 @@ struct ReviewListView: View {
     .navigationTitle("Reviews")
     .navigationBarTitleDisplayMode(.inline)
     .onAppear {
-      if presenter.reviews.isEmpty && !presenter.reviewsState.isFailed {
+      if presenter.reviewsPaginator.items.isEmpty && !presenter.reviewsState.isFailed {
         presenter.fetchReviews()
       }
     }
@@ -34,13 +34,13 @@ struct ReviewListView: View {
 
   @ViewBuilder
   private var content: some View {
-    if presenter.reviews.isEmpty && !presenter.reviewsState.isLoading {
+    if presenter.reviewsPaginator.items.isEmpty && !presenter.reviewsState.isLoading {
       Text("There is no review for this movie")
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     } else {
       ScrollView {
         LazyVStack {
-          ForEach(presenter.reviews) { review in
+          ForEach(presenter.reviewsPaginator.items) { review in
             presenter.navigationLinkBuilder(review: review, content: {
               ReviewRow(review: review)
             })

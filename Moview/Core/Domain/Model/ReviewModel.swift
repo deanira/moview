@@ -14,7 +14,7 @@ public struct ReviewPageModel: Sendable {
   public var hasNextPage: Bool { page < totalPages }
 }
 
-public struct ReviewModel: Identifiable, Hashable, Sendable {
+public nonisolated struct ReviewModel: Identifiable, Hashable, Sendable {
   public let id: String
   public let author: String
   public let authorDetails: ReviewAuthorModel
@@ -42,7 +42,7 @@ public struct ReviewModel: Identifiable, Hashable, Sendable {
   }
 }
 
-public struct ReviewAuthorModel: Hashable, Sendable {
+public nonisolated struct ReviewAuthorModel: Hashable, Sendable {
   public let name: String
   public let username: String
   public let avatarURL: URL?

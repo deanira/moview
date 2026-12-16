@@ -7,7 +7,7 @@
 
 import Foundation
 
-public enum TMDBImage {
+public nonisolated enum TMDBImage {
   public static let baseURL = "https://image.tmdb.org/t/p/"
 
   public enum Size: String {

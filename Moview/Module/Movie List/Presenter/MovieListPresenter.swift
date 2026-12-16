@@ -16,9 +16,7 @@ public class MovieListPresenter: ObservableObject {
   var genre: GenreModel?
 
   @Published var moviesState: DataState<[MovieModel]> = .idle
-  @Published var movies: [MovieModel] = []
-  private var page = 1
-  private var hasNextPage = true
+  @Published var moviesPaginator = Paginator<MovieModel>(currentPage: 1)
 
   public init(discoverUseCase: DiscoverUseCase) {
     self.discoverUseCase = discoverUseCase
@@ -28,7 +26,7 @@ public class MovieListPresenter: ObservableObject {
     guard let genre else { return }
     self.moviesState = .loading
 
-    discoverUseCase.getDiscover(genre: genre.id, page: page)
+    discoverUseCase.getDiscover(genre: genre.id, page: moviesPaginator.currentPage)
       .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
@@ -40,16 +38,14 @@ public class MovieListPresenter: ObservableObject {
         }
       }, receiveValue: { [weak self] result in
         guard let self else { return }
-        self.moviesState = .loaded(self.movies)
-        self.movies.append(contentsOf: result.movies)
-        self.hasNextPage = result.hasNextPage
-        self.page += 1
+        self.moviesState = .loaded([])
+        moviesPaginator = moviesPaginator.receiving(result.movies, hasMore: result.hasNextPage)
       })
       .store(in: &cancellables)
   }
 
   func loadMoreIfNeeded(current movie: MovieModel) {
-    guard movies.suffix(3).contains(where: { $0.id == movie.id }) && hasNextPage else { return }
+    guard moviesPaginator.shouldLoadMore(current: movie) else { return }
     fetchMovieList()
   }
 

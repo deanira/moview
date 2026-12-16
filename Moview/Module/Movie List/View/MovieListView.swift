@@ -14,13 +14,13 @@ struct MovieListView: View {
   var body: some View {
     VStack {
       StateContainer(
-        isLoading: presenter.moviesState.isLoading && presenter.movies.isEmpty,
-        isError: presenter.moviesState.isFailed && presenter.movies.isEmpty,
+        isLoading: presenter.moviesState.isLoading && presenter.moviesPaginator.items.isEmpty,
+        isError: presenter.moviesState.isFailed && presenter.moviesPaginator.items.isEmpty,
         error: presenter.moviesState.error,
         content: {
           ScrollView {
             LazyVStack {
-              ForEach(presenter.movies, id: \.id) { movie in
+              ForEach(presenter.moviesPaginator.items, id: \.id) { movie in
                 presenter.navigationLinkBuilder(movie: movie, content: {
                   MoviePoster(movie: movie, showReleaseYear: true)
                 })
@@ -41,7 +41,7 @@ struct MovieListView: View {
     }
     .navigationTitle(presenter.genre?.name ?? "")
     .onAppear {
-      if presenter.movies.isEmpty && !presenter.moviesState.isFailed {
+      if presenter.moviesPaginator.items.isEmpty && !presenter.moviesState.isFailed {
         presenter.fetchMovieList()
       }
     }
