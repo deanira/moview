@@ -13,9 +13,9 @@ struct ReviewListView: View {
   var body: some View {
     VStack {
       StateContainer(
-        isLoading: .constant(presenter.isLoading && presenter.reviews.isEmpty),
-        isError: .constant(presenter.isError && presenter.reviews.isEmpty),
-        error: presenter.error,
+        isLoading: presenter.reviewsState.isLoading && presenter.reviews.isEmpty,
+        isError: presenter.reviewsState.isFailed && presenter.reviews.isEmpty,
+        error: presenter.reviewsState.error,
         content: {
           content
         },
@@ -26,7 +26,7 @@ struct ReviewListView: View {
     .navigationTitle("Reviews")
     .navigationBarTitleDisplayMode(.inline)
     .onAppear {
-      if presenter.reviews.isEmpty && !presenter.isError {
+      if presenter.reviews.isEmpty && !presenter.reviewsState.isFailed {
         presenter.fetchReviews()
       }
     }
@@ -34,7 +34,7 @@ struct ReviewListView: View {
 
   @ViewBuilder
   private var content: some View {
-    if presenter.reviews.isEmpty && !presenter.isLoading {
+    if presenter.reviews.isEmpty && !presenter.reviewsState.isLoading {
       Text("There is no review for this movie")
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     } else {
@@ -59,13 +59,13 @@ struct ReviewListView: View {
 
   @ViewBuilder
   private var footer: some View {
-    if presenter.isLoading {
+    if presenter.reviewsState.isLoading {
       ProgressView()
         .frame(maxWidth: .infinity)
         .padding()
-    } else if presenter.isError {
+    } else if presenter.reviewsState.isFailed, let error = presenter.reviewsState.error {
       VStack(spacing: 8) {
-        Text(presenter.error.localizedDescription)
+        Text(error.localizedDescription)
           .font(.caption)
           .foregroundColor(.secondary)
 

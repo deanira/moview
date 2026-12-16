@@ -18,13 +18,13 @@ public struct GenreView: View {
   public var body: some View {
     VStack {
       StateContainer(
-        isLoading: $presenter.isLoading,
-        isError: $presenter.isError,
-        error: presenter.error,
+        isLoading: presenter.genresState.isLoading,
+        isError: presenter.genresState.isFailed,
+        error: presenter.genresState.error,
         content: {
           ScrollView {
             LazyVGrid(columns: columns, spacing: 16) {
-              ForEach(presenter.genres, id: \.id) { genre in
+              ForEach(presenter.genresState.result ?? [], id: \.id) { genre in
                 presenter.navigationLinkBuilder(genre: genre, content: {
                   GenreCell(genre: genre)
                 })
@@ -39,7 +39,7 @@ public struct GenreView: View {
         })
     }
     .onAppear {
-      if presenter.genres.isEmpty {
+      if presenter.genresState.result == nil {
         presenter.fetchGenres()
       }
     }

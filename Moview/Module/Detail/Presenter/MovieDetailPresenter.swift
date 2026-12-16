@@ -18,20 +18,9 @@ public class MovieDetailPresenter: ObservableObject {
   private let castUseCase: CastUseCase
   private let videoUseCase: VideoUseCase
 
-  @Published var movie: MovieDetailModel?
-  @Published var isLoadingMovie = false
-  @Published var isMovieError = false
-  @Published var movieError: Error = EmptyError.empty
-
-  @Published var casts: [CastModel] = []
-  @Published var isLoadingCast = false
-  @Published var isCastError = false
-  @Published var castError: Error = EmptyError.empty
-
-  @Published var trailerKey: String?
-  @Published var isLoadingTrailer = false
-  @Published var isTrailerError = false
-  @Published var trailerError: Error = EmptyError.empty
+  @Published var movieState: DataState<MovieDetailModel> = .idle
+  @Published var castsState: DataState<[CastModel]> = .idle
+  @Published var trailerKeyState: DataState<String> = .idle
 
   public init(detailUseCase: DetailUseCase, castUseCase: CastUseCase, videoUseCase: VideoUseCase) {
     self.detailUseCase = detailUseCase
@@ -40,57 +29,41 @@ public class MovieDetailPresenter: ObservableObject {
   }
 
   func fetchMovieDetail(id: Int) {
-    self.isLoadingMovie = true
-    self.isMovieError = false
-    self.movieError = EmptyError.empty
+    self.movieState = .loading
 
     detailUseCase.getDetail(id: id)
       .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
-        switch completion {
-        case .failure(let error):
-          self.isLoadingMovie = false
-          self.isMovieError = true
-          self.movieError = error
-        case .finished:
-          self.isLoadingMovie = false
+        if case .failure(let error) = completion {
+          self.movieState = .failed(error)
         }
       }, receiveValue: { [weak self] movie in
         guard let self else { return }
-        self.movie = movie
+        self.movieState = .loaded(movie)
       })
       .store(in: &cancellables)
   }
 
   func fetchCasts(id: Int) {
-    self.isLoadingCast = true
-    self.isCastError = false
-    self.castError = EmptyError.empty
+    self.castsState = .loading
 
     castUseCase.getCast(movieId: id)
       .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
-        switch completion {
-        case .failure(let error):
-          self.isLoadingCast = false
-          self.isCastError = true
-          self.castError = error
-        case .finished:
-          self.isLoadingCast = false
+        if case .failure(let error) = completion {
+          self.castsState = .failed(error)
         }
       }, receiveValue: { [weak self] casts in
         guard let self else { return }
-        self.casts = casts
+        self.castsState = .loaded(casts)
       })
       .store(in: &cancellables)
   }
 
   func fetchTrailer(id: Int) {
-    self.isLoadingTrailer = true
-    self.isTrailerError = false
-    self.trailerError = EmptyError.empty
+    self.trailerKeyState = .loading
 
     videoUseCase.getVideos(movieId: id)
       .receive(on: RunLoop.main)
@@ -98,15 +71,13 @@ public class MovieDetailPresenter: ObservableObject {
         guard let self else { return }
         switch completion {
         case .failure(let error):
-          self.isLoadingTrailer = false
-          self.isTrailerError = true
-          self.trailerError = error
+          self.trailerKeyState = .failed(error)
         case .finished:
-          self.isLoadingTrailer = false
+          break
         }
       }, receiveValue: { [weak self] videos in
         guard let self else { return }
-        self.trailerKey = videos.bestTrailerKey
+        self.trailerKeyState = .loaded(videos.bestTrailerKey ?? "")
       })
       .store(in: &cancellables)
   }

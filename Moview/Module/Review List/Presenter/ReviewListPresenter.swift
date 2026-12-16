@@ -15,13 +15,10 @@ public class ReviewListPresenter: ObservableObject {
   private let reviewUseCase: ReviewUseCase
   var movieId: Int?
 
+  @Published var reviewsState: DataState<[ReviewModel]> = .idle
   @Published var reviews: [ReviewModel] = []
   private var page = 1
   private var hasNextPage = true
-
-  @Published var isLoading: Bool = false
-  @Published var isError: Bool = false
-  @Published var error: Error = EmptyError.empty
 
   public init(reviewUseCase: ReviewUseCase) {
     self.reviewUseCase = reviewUseCase
@@ -29,9 +26,7 @@ public class ReviewListPresenter: ObservableObject {
 
   func fetchReviews() {
     guard let movieId else { return }
-    self.isLoading = true
-    self.isError = false
-    self.error = EmptyError.empty
+    self.reviewsState = .loading
 
     reviewUseCase.getReviews(movieId: movieId, page: page)
       .receive(on: RunLoop.main)
@@ -39,14 +34,13 @@ public class ReviewListPresenter: ObservableObject {
         guard let self else { return }
         switch completion {
         case .failure(let error):
-          self.isError = true
-          self.isLoading = false
-          self.error = error
+          self.reviewsState = .failed(error)
         case .finished:
-          self.isLoading = false
+          break
         }
       }, receiveValue: { [weak self] result in
         guard let self else { return }
+        self.reviewsState = .loaded(result.reviews)
         self.reviews.append(contentsOf: result.reviews)
         self.hasNextPage = result.hasNextPage
         self.page += 1

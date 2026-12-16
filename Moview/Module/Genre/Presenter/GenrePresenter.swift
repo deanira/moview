@@ -15,38 +15,25 @@ public class GenrePresenter: ObservableObject {
   private let router = GenreRouter()
   private let genreUseCase: GenreUseCase
 
-  @Published var genres: [GenreModel] = []
-
+  @Published var genresState: DataState<[GenreModel]> = .idle
   @Published var genre: Int?
-
-  @Published var isLoading: Bool = false
-  @Published var isError: Bool = false
-  @Published var error: Error = EmptyError.empty
 
   public init(genreUseCase: GenreUseCase) {
     self.genreUseCase = genreUseCase
   }
 
   func fetchGenres() {
-    self.isLoading = true
-    self.isError = false
-    self.error = EmptyError.empty
-
+    self.genresState = .loading
     genreUseCase.getGenre()
       .receive(on: RunLoop.main)
       .sink(receiveCompletion: { [weak self] completion in
         guard let self else { return }
-        switch completion {
-        case .failure(let error):
-          self.isError = true
-          self.isLoading = false
-          self.error = error
-        case .finished:
-          self.isLoading = false
+        if case .failure(let error) = completion {
+          self.genresState = .failed(error)
         }
       }, receiveValue: { [weak self] genres in
         guard let self else { return }
-        self.genres = genres
+        self.genresState = .loaded(genres)
       })
       .store(in: &cancellables)
   }

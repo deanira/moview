@@ -15,13 +15,10 @@ public class MovieListPresenter: ObservableObject {
   private let discoverUseCase: DiscoverUseCase
   var genre: GenreModel?
 
+  @Published var moviesState: DataState<[MovieModel]> = .idle
   @Published var movies: [MovieModel] = []
   private var page = 1
   private var hasNextPage = true
-
-  @Published var isLoading: Bool = false
-  @Published var isError: Bool = false
-  @Published var error: Error = EmptyError.empty
 
   public init(discoverUseCase: DiscoverUseCase) {
     self.discoverUseCase = discoverUseCase
@@ -29,9 +26,7 @@ public class MovieListPresenter: ObservableObject {
 
   func fetchMovieList() {
     guard let genre else { return }
-    self.isLoading = true
-    self.isError = false
-    self.error = EmptyError.empty
+    self.moviesState = .loading
 
     discoverUseCase.getDiscover(genre: genre.id, page: page)
       .receive(on: RunLoop.main)
@@ -39,14 +34,13 @@ public class MovieListPresenter: ObservableObject {
         guard let self else { return }
         switch completion {
         case .failure(let error):
-          self.isError = true
-          self.isLoading = false
-          self.error = error
+          self.moviesState = .failed(error)
         case .finished:
-          self.isLoading = false
+          break
         }
       }, receiveValue: { [weak self] result in
         guard let self else { return }
+        self.moviesState = .loaded(self.movies)
         self.movies.append(contentsOf: result.movies)
         self.hasNextPage = result.hasNextPage
         self.page += 1

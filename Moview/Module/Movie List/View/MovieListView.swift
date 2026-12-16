@@ -14,9 +14,9 @@ struct MovieListView: View {
   var body: some View {
     VStack {
       StateContainer(
-        isLoading: .constant(presenter.isLoading && presenter.movies.isEmpty),
-        isError: .constant(presenter.isError && presenter.movies.isEmpty),
-        error: presenter.error,
+        isLoading: presenter.moviesState.isLoading && presenter.movies.isEmpty,
+        isError: presenter.moviesState.isFailed && presenter.movies.isEmpty,
+        error: presenter.moviesState.error,
         content: {
           ScrollView {
             LazyVStack {
@@ -41,7 +41,7 @@ struct MovieListView: View {
     }
     .navigationTitle(presenter.genre?.name ?? "")
     .onAppear {
-      if presenter.movies.isEmpty && !presenter.isError {
+      if presenter.movies.isEmpty && !presenter.moviesState.isFailed {
         presenter.fetchMovieList()
       }
     }
@@ -49,13 +49,13 @@ struct MovieListView: View {
 
   @ViewBuilder
   private var footer: some View {
-    if presenter.isLoading {
+    if presenter.moviesState.isLoading {
       ProgressView()
         .frame(maxWidth: .infinity)
         .padding()
-    } else if presenter.isError {
+    } else if presenter.moviesState.isFailed, let error = presenter.moviesState.error {
       VStack(spacing: 8) {
-        Text(presenter.error.localizedDescription)
+        Text(error.localizedDescription)
           .font(.caption)
           .foregroundColor(.secondary)
 

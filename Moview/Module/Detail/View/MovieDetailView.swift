@@ -25,18 +25,18 @@ public struct MovieDetailView: View {
   public var body: some View {
     VStack {
       StateContainer(
-        isLoading: $presenter.isLoadingMovie,
-        isError: $presenter.isMovieError,
-        error: presenter.movieError,
+        isLoading: presenter.movieState.isLoading,
+        isError: presenter.movieState.isFailed,
+        error: presenter.movieState.error,
         content: {
           ScrollView {
             StateContainer(
-              isLoading: $presenter.isLoadingTrailer,
-              isError: $presenter.isTrailerError,
-              error: presenter.trailerError,
+              isLoading: presenter.trailerKeyState.isLoading,
+              isError: presenter.trailerKeyState.isFailed,
+              error: presenter.trailerKeyState.error,
               content: {
                 Group {
-                  if let key = presenter.trailerKey {
+                  if let key = presenter.trailerKeyState.result, !key.isEmpty {
                     TrailerView(videoKey: key)
                   } else {
                     BackdropImage(
@@ -55,7 +55,7 @@ public struct MovieDetailView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom)
 
-              if let genres = presenter.movie?.genreText,
+              if let genres = presenter.movieState.result?.genreText,
                  !genres.isEmpty {
                 MovieCompactDataCell(
                   title: "Genres",
@@ -66,7 +66,7 @@ public struct MovieDetailView: View {
 
               MovieCompactDataCell(
                 title: "Runtime",
-                value: presenter.movie?.runtimeFormatted ?? ""
+                value: presenter.movieState.result?.runtimeFormatted ?? ""
               )
               .padding(.bottom, 8)
 
@@ -81,7 +81,7 @@ public struct MovieDetailView: View {
                   .padding(.bottom)
               }
 
-              if !presenter.casts.isEmpty {
+              if let casts = presenter.castsState.result, !casts.isEmpty {
                 HStack(alignment: .center) {
                   TextTitle("Casts")
 
@@ -97,13 +97,13 @@ public struct MovieDetailView: View {
                 }
                 .padding(.bottom, 4)
 
-                ForEach(presenter.casts.prefix(showAllCasts ? 10 : 5), id: \.id) { cast in
+                ForEach(casts.prefix(showAllCasts ? 10 : 5), id: \.id) { cast in
                   CastComponent(cast: cast)
                     .padding(.vertical, 4)
                 }
               }
 
-              if let productionHouse = presenter.movie?.productionCompanyText,
+              if let productionHouse = presenter.movieState.result?.productionCompanyText,
                  !productionHouse.isEmpty {
                 MovieDataCell(title: "Production House", value: productionHouse)
                   .padding(.bottom)
@@ -116,7 +116,7 @@ public struct MovieDetailView: View {
         })
     }
     .onAppear {
-      if (presenter.movie == nil) && !presenter.isMovieError {
+      if (presenter.movieState.result == nil) && !presenter.movieState.isFailed {
         presenter.fetchMovieDetail(id: movie.id)
         presenter.fetchCasts(id: movie.id)
         presenter.fetchTrailer(id: movie.id)
@@ -154,7 +154,7 @@ struct MovieHeader: View {
             .padding(.leading)
         }
 
-        if let tagline = presenter.movie?.tagline, !tagline.isEmpty {
+        if let tagline = presenter.movieState.result?.tagline, !tagline.isEmpty {
           Text(tagline)
             .font(.system(size: 12))
             .foregroundColor(.gray)
