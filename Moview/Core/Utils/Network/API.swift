@@ -35,7 +35,8 @@ protocol Endpoint {
 public enum Endpoints {
   public enum Get: Endpoint {
     case discover
-    case detail
+    case detail(movieId: Int)
+    case cast(movieId: Int)
     case search
     case genre
     case reviews(movieId: Int)
@@ -44,7 +45,8 @@ public enum Endpoints {
     public var url: String {
       switch self {
       case .discover: return "\(API.baseUrl)/discover/movie"
-      case .detail: return "\(API.baseUrl)/movie/"
+      case .detail(let movieId): return "\(API.baseUrl)/movie/\(movieId)"
+      case .cast(let movieId): return "\(API.baseUrl)/movie/\(movieId)/credits"
       case .search: return "\(API.baseUrl)/search/movie"
       case .genre: return "\(API.baseUrl)/genre/movie/list"
       case .reviews(let movieId): return "\(API.baseUrl)/movie/\(movieId)/reviews"

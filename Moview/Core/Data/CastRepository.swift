@@ -23,9 +23,8 @@ public final class CastRepository: NSObject {
 }
 
 extension CastRepository: CastRepositoryProtocol {
-  public func getCast(movieId: Int) -> AnyPublisher<[CastModel], Error> {
-    return self.remote.getCast(movieId: movieId)
-      .map { CastMapper.mapCastResponsesToDomains(input: $0) }
-      .eraseToAnyPublisher()
+  public func getCast(movieId: Int) async throws -> [CastModel] {
+    let response = try await self.remote.getCast(movieId: movieId)
+    return CastMapper.mapCastResponsesToDomains(input: response)
   }
 }

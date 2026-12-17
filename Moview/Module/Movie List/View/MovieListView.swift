@@ -25,7 +25,7 @@ struct MovieListView: View {
                   MoviePoster(movie: movie, showReleaseYear: true)
                 })
                 .padding(.vertical)
-                .onAppear { presenter.loadMoreIfNeeded(current: movie) }
+                .onAppear { Task { await presenter.loadMoreIfNeeded(current: movie) } }
 
                 Divider()
               }
@@ -36,13 +36,13 @@ struct MovieListView: View {
           }
         },
         onRetry: {
-          presenter.fetchMovieList()
+          Task { await presenter.fetchMovieList() }
         })
     }
     .navigationTitle(presenter.genre?.name ?? "")
     .onAppear {
       if presenter.moviesPaginator.items.isEmpty && !presenter.moviesState.isFailed {
-        presenter.fetchMovieList()
+        Task { await presenter.fetchMovieList() }
       }
     }
   }
@@ -60,7 +60,7 @@ struct MovieListView: View {
           .foregroundColor(.secondary)
 
         Button {
-          presenter.fetchMovieList()
+          Task { await presenter.fetchMovieList() }
         } label: {
           SecondaryButton("Try Again")
         }

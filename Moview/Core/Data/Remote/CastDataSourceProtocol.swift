@@ -6,46 +6,40 @@
 //
 
 import Foundation
-import Combine
 import Alamofire
 
 public protocol CastDataSourceProtocol: AnyObject {
-  func getCast(movieId: Int) -> AnyPublisher<CastResponse, Error>
+  func getCast(movieId: Int) async throws -> CastResponse
 }
 
 public final class CastDataSource: NSObject {
+  private let session: Session
+
+  init(session: Session = Session.default) {
+    self.session = session
+  }
+
   public static let shared = CastDataSource()
 }
 
 extension CastDataSource: CastDataSourceProtocol {
-  public func getCast(movieId: Int) -> AnyPublisher<CastResponse, Error> {
-    return Future<CastResponse, Error> { completion in
-      if var urlComponent = URLComponents(string: Endpoints.Get.detail.url) {
-        urlComponent.path += String(movieId)
-        urlComponent.path += "/credits"
-        urlComponent.queryItems = [
-          URLQueryItem(name: "api_key", value: API.apiKey)
-        ]
+  public func getCast(movieId: Int) async throws -> CastResponse {
+    guard var urlComponents = URLComponents(string: Endpoints.Get.cast(movieId: movieId).url) else {
+      throw URLError(.badURL)
+    }
 
-        if let url = urlComponent.url {
-          AF.request(url)
-            .validate()
-            .responseDecodable(of: CastResponse.self) { response in
-              switch response.result {
-              case .success(let response):
-                completion(.success(response))
-              case .failure(let error):
-                if error.isResponseSerializationError {
-                  completion(.failure(DataError.decoderError()))
-                } else {
-                  completion(.failure(
-                    NetworkError.requestFail(with: error.responseCode ?? -1))
-                  )
-                }
-              }
-            }
-        }
-      }
-    }.eraseToAnyPublisher()
+    urlComponents.queryItems = [
+      URLQueryItem(name: "api_key", value: API.apiKey)
+    ]
+
+    guard let url = urlComponents.url else {
+      throw URLError(.badURL)
+    }
+
+    return try await session
+      .request(url)
+      .validate()
+      .serializingDecodable(CastResponse.self, automaticallyCancelling: true)
+      .value
   }
 }

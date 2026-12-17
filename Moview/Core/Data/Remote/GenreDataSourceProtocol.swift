@@ -10,40 +10,37 @@ import Combine
 import Alamofire
 
 public protocol GenreDataSourceProtocol: AnyObject {
-  func getGenre() -> AnyPublisher<GenreResponse, Error>
+  func getGenre() async throws -> GenreResponse
 }
 
 public final class GenreDataSource: NSObject {
+  private let session: Session
+
+  init(session: Session = Session.default) {
+    self.session = session
+  }
+
   public static let shared = GenreDataSource()
 }
 
 extension GenreDataSource: GenreDataSourceProtocol {
-  public func getGenre() -> AnyPublisher<GenreResponse, Error> {
-    return Future<GenreResponse, Error> { completion in
-      if var urlComponent = URLComponents(string: Endpoints.Get.genre.url) {
-        urlComponent.queryItems = [
-          URLQueryItem(name: "api_key", value: API.apiKey)
-        ]
+  public func getGenre() async throws -> GenreResponse {
+    guard var urlComponents = URLComponents(string: Endpoints.Get.genre.url) else {
+      throw URLError(.badURL)
+    }
 
-        if let url = urlComponent.url {
-          AF.request(url)
-            .validate()
-            .responseDecodable(of: GenreResponse.self) { response in
-              switch response.result {
-              case .success(let response):
-                completion(.success(response))
-              case .failure(let error):
-                if error.isResponseSerializationError {
-                  completion(.failure(DataError.decoderError()))
-                } else {
-                  completion(.failure(
-                    NetworkError.requestFail(with: error.responseCode ?? -1))
-                  )
-                }
-              }
-            }
-        }
-      }
-    }.eraseToAnyPublisher()
+    urlComponents.queryItems = [
+      URLQueryItem(name: "api_key", value: API.apiKey)
+    ]
+
+    guard let url = urlComponents.url else {
+      throw URLError(.badURL)
+    }
+
+    return try await session
+      .request(url)
+      .validate()
+      .serializingDecodable(GenreResponse.self, automaticallyCancelling: true)
+      .value
   }
 }

@@ -35,12 +35,12 @@ public struct GenreView: View {
             .padding(.vertical, 8)
           }
         }, onRetry: {
-          presenter.fetchGenres()
+          Task { await presenter.fetchGenres() }
         })
     }
     .onAppear {
       if presenter.genresState.result == nil {
-        presenter.fetchGenres()
+        Task { await presenter.fetchGenres() }
       }
     }
   }

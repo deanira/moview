@@ -14,14 +14,19 @@ protocol MovieDetailDataSourceProtocol: AnyObject {
 }
 
 final class MovieDetailDataSource: NSObject {
+  private let session: Session
+
+  init(session: Session = Session.default) {
+    self.session = session
+  }
+  
   static let shared = MovieDetailDataSource()
 }
 
 extension MovieDetailDataSource: MovieDetailDataSourceProtocol {
   func getDetail(id: Int) -> AnyPublisher<MovieDetail, Error> {
     return Future<MovieDetail, Error> { completion in
-      if var urlComponent = URLComponents(string: Endpoints.Get.detail.url) {
-        urlComponent.path += String(id)
+      if var urlComponent = URLComponents(string: Endpoints.Get.detail(movieId: id).url) {
         urlComponent.queryItems = [
           URLQueryItem(name: "api_key", value: API.apiKey)
         ]

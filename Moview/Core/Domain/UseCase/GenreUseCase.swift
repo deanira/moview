@@ -9,7 +9,7 @@ import Foundation
 import Combine
 
 public protocol GenreUseCase {
-  func getGenre() -> AnyPublisher<[GenreModel], Error>
+  func getGenre() async throws -> [GenreModel]
 }
 
 public class GenreInteractor: GenreUseCase {
@@ -19,7 +19,7 @@ public class GenreInteractor: GenreUseCase {
     self.repository = repository
   }
 
-  public func getGenre() -> AnyPublisher<[GenreModel], Error> {
-    return repository.getGenre()
+  public func getGenre() async throws -> [GenreModel] {
+    return try await repository.getGenre()
   }
 }

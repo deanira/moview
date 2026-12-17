@@ -14,15 +14,20 @@ protocol ReviewDataSourceProtocol: AnyObject {
 }
 
 final class ReviewDataSource: NSObject {
+  private let session: Session
+
+  init(session: Session = Session.default) {
+    self.session = session
+  }
+  
   static let shared = ReviewDataSource()
 }
 
 extension ReviewDataSource: ReviewDataSourceProtocol {
   func getReviews(movieId: Int, page: Int) -> AnyPublisher<ReviewResponse, Error> {
     return Future<ReviewResponse, Error> { completion in
-      guard var urlComponent = URLComponents(
-        string: Endpoints.Get.reviews(movieId: movieId).url
-      ) else {
+      guard var urlComponent = URLComponents(string: Endpoints.Get.reviews(movieId: movieId).url)
+              else {
         completion(.failure(URLError(.badURL)))
         return
       }

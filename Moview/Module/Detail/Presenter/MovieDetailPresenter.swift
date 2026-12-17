@@ -45,21 +45,14 @@ public class MovieDetailPresenter: ObservableObject {
       .store(in: &cancellables)
   }
 
-  func fetchCasts(id: Int) {
-    self.castsState = .loading
-
-    castUseCase.getCast(movieId: id)
-      .receive(on: RunLoop.main)
-      .sink(receiveCompletion: { [weak self] completion in
-        guard let self else { return }
-        if case .failure(let error) = completion {
-          self.castsState = .failed(error)
-        }
-      }, receiveValue: { [weak self] casts in
-        guard let self else { return }
-        self.castsState = .loaded(casts)
-      })
-      .store(in: &cancellables)
+  func fetchCasts(id: Int) async {
+    do {
+      self.castsState = .loading
+      let casts = try await castUseCase.getCast(movieId: id)
+      self.castsState = .loaded(casts)
+    } catch {
+      self.castsState = .failed(error)
+    }
   }
 
   func fetchTrailer(id: Int) {

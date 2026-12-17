@@ -9,7 +9,7 @@ import Foundation
 import Combine
 
 public protocol CastUseCase {
-  func getCast(movieId: Int) -> AnyPublisher<[CastModel], Error>
+  func getCast(movieId: Int) async throws -> [CastModel]
 }
 
 public class CastInteractor: CastUseCase {
@@ -19,7 +19,7 @@ public class CastInteractor: CastUseCase {
     self.repository = repository
   }
 
-  public func getCast(movieId: Int) -> AnyPublisher<[CastModel], Error> {
-    return repository.getCast(movieId: movieId)
+  public func getCast(movieId: Int) async throws -> [CastModel] {
+    return try await repository.getCast(movieId: movieId)
   }
 }

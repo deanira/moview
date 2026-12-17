@@ -14,15 +14,20 @@ protocol VideoDataSourceProtocol: AnyObject {
 }
 
 final class VideoDataSource: NSObject {
+  private let session: Session
+
+  init(session: Session = Session.default) {
+    self.session = session
+  }
+
   static let shared = VideoDataSource()
 }
 
 extension VideoDataSource: VideoDataSourceProtocol {
   func getVideos(movieId: Int) -> AnyPublisher<VideoResponse, Error> {
     return Future<VideoResponse, Error> { completion in
-      guard var urlComponent = URLComponents(
-        string: Endpoints.Get.videos(movieId: movieId).url
-      ) else {
+      guard var urlComponent = URLComponents(string: Endpoints.Get.videos(movieId: movieId).url)
+              else {
         completion(.failure(URLError(.badURL)))
         return
       }

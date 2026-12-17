@@ -23,9 +23,8 @@ public final class MovieRepository: NSObject {
 }
 
 extension MovieRepository: MovieRepositoryProtocol {
-  public func getDiscover(genre: Int?, page: Int) -> AnyPublisher<MoviePageModel, Error> {
-    return self.remote.getDiscover(genre: genre, page: page)
-      .map { $0.toDomain() }
-      .eraseToAnyPublisher()
+  public func getDiscover(genre: Int?, page: Int) async throws -> MoviePageModel {
+    let response = try await self.remote.getDiscover(genre: genre, page: page)
+    return response.toDomain()
   }
 }

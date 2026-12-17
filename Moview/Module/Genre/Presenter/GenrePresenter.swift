@@ -22,20 +22,14 @@ public class GenrePresenter: ObservableObject {
     self.genreUseCase = genreUseCase
   }
 
-  func fetchGenres() {
-    self.genresState = .loading
-    genreUseCase.getGenre()
-      .receive(on: RunLoop.main)
-      .sink(receiveCompletion: { [weak self] completion in
-        guard let self else { return }
-        if case .failure(let error) = completion {
-          self.genresState = .failed(error)
-        }
-      }, receiveValue: { [weak self] genres in
-        guard let self else { return }
-        self.genresState = .loaded(genres)
-      })
-      .store(in: &cancellables)
+  func fetchGenres() async {
+    do {
+      self.genresState = .loading
+      let genres = try await genreUseCase.getGenre()
+      self.genresState = .loaded(genres)
+    } catch {
+      self.genresState = .failed(error)
+    }
   }
 
   func navigationLinkBuilder<Content: View>(

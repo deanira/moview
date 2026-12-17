@@ -22,31 +22,21 @@ public class MovieListPresenter: ObservableObject {
     self.discoverUseCase = discoverUseCase
   }
 
-  func fetchMovieList() {
+  func fetchMovieList() async {
     guard let genre else { return }
-    self.moviesState = .loading
-
-    discoverUseCase.getDiscover(genre: genre.id, page: moviesPaginator.currentPage)
-      .receive(on: RunLoop.main)
-      .sink(receiveCompletion: { [weak self] completion in
-        guard let self else { return }
-        switch completion {
-        case .failure(let error):
-          self.moviesState = .failed(error)
-        case .finished:
-          break
-        }
-      }, receiveValue: { [weak self] result in
-        guard let self else { return }
-        self.moviesState = .loaded([])
-        moviesPaginator = moviesPaginator.receiving(result.movies, hasMore: result.hasNextPage)
-      })
-      .store(in: &cancellables)
+    do {
+      self.moviesState = .loading
+      let movies = try await discoverUseCase.getDiscover(genre: genre.id, page: moviesPaginator.currentPage)
+      self.moviesState = .loaded([])
+      moviesPaginator = moviesPaginator.receiving(movies.movies, hasMore: movies.hasNextPage)
+    } catch {
+      self.moviesState = .failed(error)
+    }
   }
 
-  func loadMoreIfNeeded(current movie: MovieModel) {
+  func loadMoreIfNeeded(current movie: MovieModel) async {
     guard moviesPaginator.shouldLoadMore(current: movie) else { return }
-    fetchMovieList()
+    await fetchMovieList()
   }
 
   func navigationLinkBuilder<Content: View>(

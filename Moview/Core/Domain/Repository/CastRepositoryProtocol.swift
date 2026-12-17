@@ -8,5 +8,5 @@
 import Combine
 
 public protocol CastRepositoryProtocol {
-  func getCast(movieId: Int) -> AnyPublisher<[CastModel], Error>
+  func getCast(movieId: Int) async throws -> [CastModel]
 }

@@ -118,8 +118,10 @@ public struct MovieDetailView: View {
     .onAppear {
       if (presenter.movieState.result == nil) && !presenter.movieState.isFailed {
         presenter.fetchMovieDetail(id: movie.id)
-        presenter.fetchCasts(id: movie.id)
         presenter.fetchTrailer(id: movie.id)
+        Task {
+          await presenter.fetchCasts(id: movie.id)
+        }
       }
     }
     .navigationTitle("Movie Detail")

@@ -8,5 +8,5 @@
 import Combine
 
 public protocol GenreRepositoryProtocol {
-  func getGenre() -> AnyPublisher<[GenreModel], Error>
+  func getGenre() async throws -> [GenreModel]
 }
