@@ -25,7 +25,7 @@ struct MovieListView: View {
                   MoviePoster(movie: movie, showReleaseYear: true)
                 })
                 .padding(.vertical)
-                .onAppear { Task { await presenter.loadMoreIfNeeded(current: movie) } }
+                .onAppear { presenter.loadMoreIfNeeded(current: movie) }
 
                 Divider()
               }

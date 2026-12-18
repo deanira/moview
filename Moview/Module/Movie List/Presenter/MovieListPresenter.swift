@@ -34,9 +34,9 @@ public class MovieListPresenter: ObservableObject {
     }
   }
 
-  func loadMoreIfNeeded(current movie: MovieModel) async {
+  func loadMoreIfNeeded(current movie: MovieModel) {
     guard moviesPaginator.shouldLoadMore(current: movie) else { return }
-    await fetchMovieList()
+    Task { await fetchMovieList() }
   }
 
   func navigationLinkBuilder<Content: View>(
