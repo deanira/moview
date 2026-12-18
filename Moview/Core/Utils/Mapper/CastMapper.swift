@@ -8,7 +8,7 @@
 import Foundation
 
 public final class CastMapper {
-  public static func mapCastResponsesToDomains(input castResponse: CastResponse) -> [CastModel] {
+  public static func mapCastResponseToDomain(input castResponse: CastResponse) -> [CastModel] {
     return castResponse.cast
       .filter { $0.departement == "Acting" }
       .prefix(10)

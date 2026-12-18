@@ -24,7 +24,7 @@ public final class GenreRepository: NSObject {
 
 extension GenreRepository: GenreRepositoryProtocol {
   public func getGenre() async throws -> [GenreModel] {
-    let responses = try await remote.getGenre()
-    return GenreMapper.mapGenreResponsesToDomains(input: responses)
+    let response = try await remote.getGenre()
+    return GenreMapper.mapGenreResponseToDomain(input: response)
   }
 }
