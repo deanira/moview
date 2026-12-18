@@ -5,11 +5,11 @@
 //  Created by Deanira Fadrinaldi on 11/12/26.
 //
 
-nonisolated struct VideoResponse: Codable, Sendable {
+public nonisolated struct VideoResponse: Codable, Sendable {
   let results: [Video]
 }
 
-nonisolated struct Video: Codable, Sendable {
+public nonisolated struct Video: Codable, Sendable {
   let name: String?
   let key: String?
   let site: String?

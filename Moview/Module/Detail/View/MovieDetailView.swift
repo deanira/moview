@@ -30,25 +30,18 @@ public struct MovieDetailView: View {
         error: presenter.movieState.error,
         content: {
           ScrollView {
-            StateContainer(
-              isLoading: presenter.trailerKeyState.isLoading,
-              isError: presenter.trailerKeyState.isFailed,
-              error: presenter.trailerKeyState.error,
-              content: {
-                Group {
-                  if let key = presenter.trailerKeyState.result, !key.isEmpty {
-                    TrailerView(videoKey: key)
-                  } else {
-                    BackdropImage(
-                      imageUrl: movie.higherResolutionBackdropUrl,
-                      fullsize: true,
-                      enableBorder: false
-                    )
-                  }
-                }
-                .padding(.bottom)
-              },
-              onRetry: { })
+            Group {
+              if let key = presenter.movieState.result?.bestTrailerKey, !key.isEmpty {
+                TrailerView(videoKey: key)
+              } else {
+                BackdropImage(
+                  imageUrl: movie.higherResolutionBackdropUrl,
+                  fullsize: true,
+                  enableBorder: false
+                )
+              }
+            }
+            .padding(.bottom)
 
             VStack(alignment: .leading) {
               MovieHeader(movie, presenter: presenter)
@@ -81,7 +74,7 @@ public struct MovieDetailView: View {
                   .padding(.bottom)
               }
 
-              if let casts = presenter.castsState.result, !casts.isEmpty {
+              if let casts = presenter.movieState.result?.cast, !casts.isEmpty {
                 HStack(alignment: .center) {
                   TextTitle("Casts")
 
@@ -112,16 +105,12 @@ public struct MovieDetailView: View {
           }
         },
         onRetry: {
-          presenter.fetchMovieDetail(id: movie.id)
+          Task { await presenter.fetchMovieDetail(id: movie.id) }
         })
     }
     .onAppear {
       if (presenter.movieState.result == nil) && !presenter.movieState.isFailed {
-        presenter.fetchMovieDetail(id: movie.id)
-        presenter.fetchTrailer(id: movie.id)
-        Task {
-          await presenter.fetchCasts(id: movie.id)
-        }
+        Task { await presenter.fetchMovieDetail(id: movie.id) }
       }
     }
     .navigationTitle("Movie Detail")

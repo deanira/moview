@@ -14,6 +14,9 @@ public struct MovieDetailModel {
   public let productionCompanies: [MovieProductionCompany]?
   public let tagline: String?
   public let status: String?
+  public let videos: [VideoModel]?
+  public let reviews: [ReviewModel]?
+  public let cast: [CastModel]?
 
   public var runtimeFormatted: String {
     return "\(runtime ?? 0) minutes"
@@ -42,14 +45,10 @@ public struct MovieDetailModel {
 }
 
 extension MovieDetailModel {
-  public static func empty() -> Self {
-    return MovieDetailModel(
-      id: 0,
-      runtime: nil,
-      genres: nil,
-      productionCompanies: nil,
-      tagline: nil,
-      status: nil
-    )
+  var bestTrailerKey: String? {
+    let youtube = self.videos?.filter { $0.site == "YouTube" }
+    return (youtube?.first { $0.type == "Trailer" && $0.official }
+            ?? youtube?.first { $0.type == "Trailer" }
+            ?? youtube?.first { $0.type == "Teaser" })?.key
   }
 }

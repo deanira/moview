@@ -7,7 +7,6 @@
 
 import Foundation
 import Alamofire
-import Combine
 
 public protocol MovieDataSourceProtocol: AnyObject {
   func getDiscover(genre: Int?, page: Int) async throws -> MovieResponse

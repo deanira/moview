@@ -23,9 +23,8 @@ final class MovieDetailRepository: NSObject {
 }
 
 extension MovieDetailRepository: MovieDetailRepositoryProtocol {
-  func getDetail(id: Int) -> AnyPublisher<MovieDetailModel, Error> {
-    return self.remote.getDetail(id: id)
-      .map { MovieDetailMapper.mapMovieDetailToDomains(input: $0) }
-      .eraseToAnyPublisher()
+  func getDetail(id: Int) async throws -> MovieDetailModel {
+    let response = try await self.remote.getDetail(id: id)
+    return MovieDetailMapper.mapMovieDetailToDomains(input: response)
   }
 }

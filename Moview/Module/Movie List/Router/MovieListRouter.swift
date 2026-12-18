@@ -12,14 +12,8 @@ public class MovieListRouter {
   public func makeDetailView(movie: MovieModel) -> some View {
     let injection = Injection.init()
     let detailUseCase = injection.provideDetail()
-    let castUseCase = injection.provideCast()
-    let videoUseCase = injection.provideVideo()
 
-    let presenter = MovieDetailPresenter(
-      detailUseCase: detailUseCase,
-      castUseCase: castUseCase,
-      videoUseCase: videoUseCase
-    )
+    let presenter = MovieDetailPresenter(detailUseCase: detailUseCase)
 
     return MovieDetailView(
       presenter: presenter,

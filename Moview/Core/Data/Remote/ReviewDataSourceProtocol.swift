@@ -19,7 +19,7 @@ final class ReviewDataSource: NSObject {
   init(session: Session = Session.default) {
     self.session = session
   }
-  
+
   static let shared = ReviewDataSource()
 }
 

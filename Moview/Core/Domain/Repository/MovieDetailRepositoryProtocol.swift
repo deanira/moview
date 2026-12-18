@@ -8,5 +8,5 @@
 import Combine
 
 protocol MovieDetailRepositoryProtocol {
-  func getDetail(id: Int) -> AnyPublisher<MovieDetailModel, Error>
+  func getDetail(id: Int) async throws -> MovieDetailModel
 }

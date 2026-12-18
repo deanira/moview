@@ -9,7 +9,7 @@ import Foundation
 import Combine
 
 public protocol DetailUseCase {
-  func getDetail(id: Int) -> AnyPublisher<MovieDetailModel, Error>
+  func getDetail(id: Int) async throws -> MovieDetailModel
 }
 
 class DetailInteractor: DetailUseCase {
@@ -19,7 +19,7 @@ class DetailInteractor: DetailUseCase {
     self.repository = repository
   }
 
-  func getDetail(id: Int) -> AnyPublisher<MovieDetailModel, Error> {
-    return repository.getDetail(id: id)
+  func getDetail(id: Int) async throws -> MovieDetailModel {
+    return try await repository.getDetail(id: id)
   }
 }

@@ -23,3 +23,16 @@ public final class CastMapper {
       }
   }
 }
+
+extension Cast {
+  func toDomain() -> CastModel? {
+    guard self.departement == "Acting" else { return nil }
+    return CastModel(
+      id: self.id,
+      departement: self.departement,
+      name: self.name,
+      profilePath: self.profilePath,
+      character: self.character
+    )
+  }
+}
