@@ -26,8 +26,7 @@ public final class CastMapper {
 
 extension Cast {
   func toDomain() -> CastModel? {
-    guard self.departement == "Acting" else { return nil }
-    return CastModel(
+    CastModel(
       id: self.id,
       departement: self.departement,
       name: self.name,

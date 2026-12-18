@@ -8,5 +8,5 @@
 import Combine
 
 public protocol ReviewRepositoryProtocol {
-  func getReviews(movieId: Int, page: Int) -> AnyPublisher<ReviewPageModel, Error>
+  func getReviews(movieId: Int, page: Int) async throws -> Page<ReviewModel>
 }

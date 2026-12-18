@@ -7,20 +7,6 @@
 
 import Foundation
 
-public nonisolated struct ReviewResponse: Codable, Sendable {
-  public let id: Int?
-  public let page: Int?
-  public let results: [Review]?
-  public let totalPages: Int?
-  public let totalResults: Int?
-
-  enum CodingKeys: String, CodingKey {
-    case id, page, results
-    case totalPages = "total_pages"
-    case totalResults = "total_results"
-  }
-}
-
 public nonisolated struct Review: Codable, Sendable, Identifiable, Hashable {
   public let reviewID: String?
   public let author: String?

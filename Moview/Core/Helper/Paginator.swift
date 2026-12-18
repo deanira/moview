@@ -7,14 +7,14 @@
 
 struct Paginator<Item: Identifiable & Sendable> {
   var items: [Item]
-  var currentPage: Int
+  var currentPage: Int?
   var hasMore: Bool
 
-  var nextPage: Int { currentPage + 1 }
+  var nextPage: Int? { if let currentPage { currentPage + 1 } else { nil } }
 
   init(
     items: [Item] = [],
-    currentPage: Int = 0,
+    currentPage: Int? = 0,
     hasMore: Bool = false
   ) {
     self.items = items
@@ -23,7 +23,7 @@ struct Paginator<Item: Identifiable & Sendable> {
   }
 
   func shouldLoadMore(current item: Item) -> Bool {
-    guard items.suffix(3).contains(where: { $0.id == item.id }) && hasMore else { return false }
+    guard items.suffix(2).contains(where: { $0.id == item.id }) && hasMore else { return false }
     return true
   }
 

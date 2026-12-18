@@ -15,20 +15,20 @@ public class MovieListPresenter: ObservableObject {
   private let discoverUseCase: DiscoverUseCase
   var genre: GenreModel?
 
-  @Published var moviesState: DataState<[MovieModel]> = .idle
-  @Published var moviesPaginator = Paginator<MovieModel>(currentPage: 1)
+  @Published var moviesState: DataState<Bool> = .idle
+  @Published var moviesPaginator = Paginator<MovieModel>(currentPage: 0)
 
   public init(discoverUseCase: DiscoverUseCase) {
     self.discoverUseCase = discoverUseCase
   }
 
   func fetchMovieList() async {
-    guard let genre else { return }
+    guard let genre, let nextPage = moviesPaginator.nextPage else { return }
     do {
       self.moviesState = .loading
-      let movies = try await discoverUseCase.getDiscover(genre: genre.id, page: moviesPaginator.currentPage)
-      self.moviesState = .loaded([])
-      moviesPaginator = moviesPaginator.receiving(movies.movies, hasMore: movies.hasNextPage)
+      let response = try await discoverUseCase.getDiscover(genre: genre.id, page: nextPage)
+      self.moviesState = .loaded(true)
+      moviesPaginator = moviesPaginator.receiving(response.items, hasMore: response.hasNextPage)
     } catch {
       self.moviesState = .failed(error)
     }

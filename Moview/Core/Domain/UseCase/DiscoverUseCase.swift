@@ -9,7 +9,7 @@ import Foundation
 import Combine
 
 public protocol DiscoverUseCase {
-  func getDiscover(genre: Int?, page: Int) async throws -> MoviePageModel
+  func getDiscover(genre: Int?, page: Int) async throws -> Page<MovieModel>
 }
 
 public class DiscoverInteractor: DiscoverUseCase {
@@ -19,7 +19,7 @@ public class DiscoverInteractor: DiscoverUseCase {
     self.repository = repository
   }
 
-  public func getDiscover(genre: Int?, page: Int) async throws -> MoviePageModel {
+  public func getDiscover(genre: Int?, page: Int) async throws -> Page<MovieModel> {
     return try await repository.getDiscover(genre: genre, page: page)
   }
 }

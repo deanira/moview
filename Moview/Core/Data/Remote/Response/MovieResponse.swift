@@ -7,17 +7,6 @@
 
 import Foundation
 
-public nonisolated struct MovieResponse: Codable, Sendable {
-  let page: Int?
-  let results: [Movie]?
-  let totalPages: Int?
-
-  private enum CodingKeys: String, CodingKey {
-    case page, results
-    case totalPages = "total_pages"
-  }
-}
-
 public nonisolated struct Movie: Codable, Sendable {
   let id: Int?
   let posterPath, backdropPath: String?
@@ -50,11 +39,5 @@ public nonisolated struct Movie: Codable, Sendable {
     title = try container.decode(String.self, forKey: .title)
     language = try container.decode(String.self, forKey: .language)
     voteAverage = try container.decode(Double.self, forKey: .voteAverage)
-  }
-}
-
-extension MovieResponse {
-  static func fake() -> Self {
-    return MovieResponse(page: 1, results: [], totalPages: 1)
   }
 }

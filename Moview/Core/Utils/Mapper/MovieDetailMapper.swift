@@ -17,7 +17,7 @@ final class MovieDetailMapper {
       tagline: movieDetail.tagline,
       status: movieDetail.status,
       videos: movieDetail.videos?.map { $0.toDomain() },
-      reviews: movieDetail.reviews?.map { $0.toDomain() },
+      reviews: movieDetail.reviews?.toDomain { $0.toDomain() },
       cast: movieDetail.cast?.compactMap { $0.toDomain() }
     )
   }

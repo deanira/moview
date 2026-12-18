@@ -23,9 +23,8 @@ final class ReviewRepository: NSObject {
 }
 
 extension ReviewRepository: ReviewRepositoryProtocol {
-  func getReviews(movieId: Int, page: Int) -> AnyPublisher<ReviewPageModel, Error> {
-    return self.remote.getReviews(movieId: movieId, page: page)
-      .map { $0.toDomain() }
-      .eraseToAnyPublisher()
+  func getReviews(movieId: Int, page: Int) async throws -> Page<ReviewModel> {
+    let response = try await self.remote.getReviews(movieId: movieId, page: page)
+    return response.toDomain { $0.toDomain() }
   }
 }

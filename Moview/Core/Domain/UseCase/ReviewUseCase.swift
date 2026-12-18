@@ -8,7 +8,7 @@
 import Combine
 
 public protocol ReviewUseCase {
-  func getReviews(movieId: Int, page: Int) -> AnyPublisher<ReviewPageModel, Error>
+  func getReviews(movieId: Int, page: Int) async throws -> Page<ReviewModel>
 }
 
 public class ReviewInteractor: ReviewUseCase {
@@ -18,7 +18,7 @@ public class ReviewInteractor: ReviewUseCase {
     self.repository = repository
   }
 
-  public func getReviews(movieId: Int, page: Int) -> AnyPublisher<ReviewPageModel, Error> {
-    return repository.getReviews(movieId: movieId, page: page)
+  public func getReviews(movieId: Int, page: Int) async throws -> Page<ReviewModel> {
+    return try await repository.getReviews(movieId: movieId, page: page)
   }
 }

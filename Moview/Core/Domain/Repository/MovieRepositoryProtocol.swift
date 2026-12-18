@@ -8,5 +8,5 @@
 import Combine
 
 public protocol MovieRepositoryProtocol {
-  func getDiscover(genre: Int?, page: Int) async throws -> MoviePageModel
+  func getDiscover(genre: Int?, page: Int) async throws -> Page<MovieModel>
 }

@@ -15,7 +15,7 @@ public struct MovieDetailModel {
   public let tagline: String?
   public let status: String?
   public let videos: [VideoModel]?
-  public let reviews: [ReviewModel]?
+  public let reviews: Page<ReviewModel>?
   public let cast: [CastModel]?
 
   public var runtimeFormatted: String {

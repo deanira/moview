@@ -15,38 +15,28 @@ public class ReviewListPresenter: ObservableObject {
   private let reviewUseCase: ReviewUseCase
   var movieId: Int?
 
-  @Published var reviewsState: DataState<[ReviewModel]> = .idle
-  @Published var reviewsPaginator = Paginator<ReviewModel>(currentPage: 1)
+  @Published var reviewsState: DataState<Bool> = .idle
+  @Published var reviewsPaginator = Paginator<ReviewModel>() // initial value but then to be set by router
 
   public init(reviewUseCase: ReviewUseCase) {
     self.reviewUseCase = reviewUseCase
   }
 
-  func fetchReviews() {
-    guard let movieId else { return }
-    self.reviewsState = .loading
-
-    reviewUseCase.getReviews(movieId: movieId, page: reviewsPaginator.currentPage)
-      .receive(on: RunLoop.main)
-      .sink(receiveCompletion: { [weak self] completion in
-        guard let self else { return }
-        switch completion {
-        case .failure(let error):
-          self.reviewsState = .failed(error)
-        case .finished:
-          break
-        }
-      }, receiveValue: { [weak self] result in
-        guard let self else { return }
-        self.reviewsState = .loaded([])
-        self.reviewsPaginator = reviewsPaginator.receiving(result.reviews, hasMore: result.hasNextPage)
-      })
-      .store(in: &cancellables)
+  func fetchReviews() async {
+    guard let movieId, let nextPage = reviewsPaginator.nextPage else { return }
+    do {
+      self.reviewsState = .loading
+      let result = try await reviewUseCase.getReviews(movieId: movieId, page: nextPage)
+      self.reviewsState = .loaded(true)
+      self.reviewsPaginator = reviewsPaginator.receiving(result.items, hasMore: result.hasNextPage)
+    } catch {
+      self.reviewsState = .failed(error)
+    }
   }
 
   func loadMoreIfNeeded(current review: ReviewModel) {
     guard reviewsPaginator.shouldLoadMore(current: review) else { return }
-    fetchReviews()
+    Task { await fetchReviews() }
   }
 
   func navigationLinkBuilder<Content: View>(

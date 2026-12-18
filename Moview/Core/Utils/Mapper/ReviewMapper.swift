@@ -7,16 +7,6 @@
 
 import Foundation
 
-extension ReviewResponse {
-  func toDomain() -> ReviewPageModel {
-    ReviewPageModel(
-      reviews: (results ?? []).map { $0.toDomain() },
-      page: page ?? 1,
-      totalPages: totalPages ?? 1
-    )
-  }
-}
-
 extension Review {
   func toDomain() -> ReviewModel {
     ReviewModel(

@@ -36,7 +36,12 @@ public class MovieDetailPresenter: ObservableObject {
     movieId: Int,
     @ViewBuilder content: () -> Content
   ) -> some View {
-    NavigationLink(destination: router.makeReviewListView(movieId: movieId)) {
+    NavigationLink(
+      destination: router.makeReviewListView(
+        movieId: movieId,
+        firstPageReviews: movieState.result?.reviews
+      )
+    ) {
       content()
     }.buttonStyle(PlainButtonStyle())
   }

@@ -7,16 +7,6 @@
 
 import Foundation
 
-extension MovieResponse {
-  func toDomain() -> MoviePageModel {
-    MoviePageModel(
-      movies: (results ?? []).map { $0.toDomain() },
-      page: page ?? 1,
-      totalPages: totalPages ?? 1
-    )
-  }
-}
-
 extension Movie {
   func toDomain() -> MovieModel {
     MovieModel(

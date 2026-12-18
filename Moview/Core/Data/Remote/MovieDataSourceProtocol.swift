@@ -9,7 +9,7 @@ import Foundation
 import Alamofire
 
 public protocol MovieDataSourceProtocol: AnyObject {
-  func getDiscover(genre: Int?, page: Int) async throws -> MovieResponse
+  func getDiscover(genre: Int?, page: Int) async throws -> PageDTO<Movie>
 }
 
 public final class MovieDataSource: NSObject {
@@ -23,7 +23,7 @@ public final class MovieDataSource: NSObject {
 }
 
 extension MovieDataSource: MovieDataSourceProtocol {
-  public func getDiscover(genre: Int?, page: Int) async throws -> MovieResponse {
+  public func getDiscover(genre: Int?, page: Int) async throws -> PageDTO<Movie> {
     guard var urlComponents = URLComponents(string: Endpoints.Get.discover.url) else {
       throw URLError(.badURL)
     }
@@ -44,7 +44,7 @@ extension MovieDataSource: MovieDataSourceProtocol {
     return try await session
       .request(url)
       .validate()
-      .serializingDecodable(MovieResponse.self, automaticallyCancelling: true)
+      .serializingDecodable(PageDTO<Movie>.self, automaticallyCancelling: true)
       .value
   }
 }

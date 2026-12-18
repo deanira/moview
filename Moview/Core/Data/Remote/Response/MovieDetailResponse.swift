@@ -15,7 +15,7 @@ public nonisolated struct MovieDetailResponse: Decodable, Sendable {
   public let tagline: String?
   public let status: String?
   public let videos: [Video]?
-  public let reviews: [Review]?
+  public let reviews: PageDTO<Review>?
   public let cast: [Cast]?
 
   private enum CodingKeys: String, CodingKey {
@@ -35,7 +35,7 @@ public nonisolated struct MovieDetailResponse: Decodable, Sendable {
 
     // Unwrap { "results": [...] } -> [...]
     videos = try container.decodeIfPresent(VideoResponse.self, forKey: .videos)?.results
-    reviews = try container.decodeIfPresent(ReviewResponse.self, forKey: .reviews)?.results
+    reviews = try container.decodeIfPresent(PageDTO<Review>.self, forKey: .reviews)
 
     // Unwrap { "cast": [...], "crew": [...] } -> cast only
     cast = try container.decodeIfPresent(CastResponse.self, forKey: .credits)?.cast

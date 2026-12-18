@@ -10,7 +10,7 @@ import Combine
 import Foundation
 
 protocol ReviewDataSourceProtocol: AnyObject {
-  func getReviews(movieId: Int, page: Int) -> AnyPublisher<ReviewResponse, Error>
+  func getReviews(movieId: Int, page: Int) async throws -> PageDTO<Review>
 }
 
 final class ReviewDataSource: NSObject {
@@ -24,41 +24,25 @@ final class ReviewDataSource: NSObject {
 }
 
 extension ReviewDataSource: ReviewDataSourceProtocol {
-  func getReviews(movieId: Int, page: Int) -> AnyPublisher<ReviewResponse, Error> {
-    return Future<ReviewResponse, Error> { completion in
-      guard var urlComponent = URLComponents(string: Endpoints.Get.reviews(movieId: movieId).url)
-              else {
-        completion(.failure(URLError(.badURL)))
-        return
-      }
+  func getReviews(movieId: Int, page: Int) async throws -> PageDTO<Review> {
+    guard var urlComponents = URLComponents(string: Endpoints.Get.reviews(movieId: movieId).url) else {
+      throw URLError(.badURL)
+    }
 
-      urlComponent.queryItems = [
-        URLQueryItem(name: "api_key", value: API.apiKey),
-        URLQueryItem(name: "language", value: "en-US"),
-        URLQueryItem(name: "page", value: String(page))
-      ]
+    urlComponents.queryItems = [
+      URLQueryItem(name: "api_key", value: API.apiKey),
+      URLQueryItem(name: "language", value: "en-US"),
+      URLQueryItem(name: "page", value: String(page))
+    ]
 
-      guard let url = urlComponent.url else {
-        completion(.failure(URLError(.badURL)))
-        return
-      }
+    guard let url = urlComponents.url else {
+      throw URLError(.badURL)
+    }
 
-      AF.request(url)
-        .validate()
-        .responseDecodable(of: ReviewResponse.self) { response in
-          switch response.result {
-          case .success(let response):
-            completion(.success(response))
-          case .failure(let error):
-            if error.isResponseSerializationError {
-              completion(.failure(DataError.decoderError()))
-            } else {
-              completion(.failure(
-                NetworkError.requestFail(with: error.responseCode ?? -1))
-              )
-            }
-          }
-        }
-    }.eraseToAnyPublisher()
+    return try await session
+      .request(url)
+      .validate()
+      .serializingDecodable(PageDTO<Review>.self, automaticallyCancelling: true)
+      .value
   }
 }

@@ -20,14 +20,14 @@ struct ReviewListView: View {
           content
         },
         onRetry: {
-          presenter.fetchReviews()
+          Task { await presenter.fetchReviews() }
         })
     }
     .navigationTitle("Reviews")
     .navigationBarTitleDisplayMode(.inline)
     .onAppear {
       if presenter.reviewsPaginator.items.isEmpty && !presenter.reviewsState.isFailed {
-        presenter.fetchReviews()
+        Task { await presenter.fetchReviews() }
       }
     }
   }
@@ -70,7 +70,7 @@ struct ReviewListView: View {
           .foregroundColor(.secondary)
 
         Button {
-          presenter.fetchReviews()
+          Task { await presenter.fetchReviews() }
         } label: {
           SecondaryButton("Try Again")
         }
