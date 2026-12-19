@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import YouTubePlayerKit
 
 public struct MovieDetailView: View {
   @ObservedObject var presenter: MovieDetailPresenter
@@ -32,7 +33,13 @@ public struct MovieDetailView: View {
           ScrollView {
             Group {
               if let key = presenter.movieState.result?.bestTrailerKey, !key.isEmpty {
-                TrailerView(videoKey: key)
+                let youtubePlayer = YouTubePlayer(
+                 source: YouTubePlayer.Source.video(id: key),
+                 parameters: .init(autoPlay: true, showFullscreenButton: true)
+                )
+
+                YouTubePlayerView(youtubePlayer)
+                  .aspectRatio(16.0 / 9.0, contentMode: .fit)
               } else {
                 BackdropImage(
                   imageUrl: movie.higherResolutionBackdropUrl,
@@ -74,7 +81,8 @@ public struct MovieDetailView: View {
                   .padding(.bottom)
               }
 
-              if let casts = presenter.movieState.result?.cast, !casts.isEmpty {
+              if let casts = presenter.movieState.result?.cast,
+                 !casts.isEmpty {
                 HStack(alignment: .center) {
                   TextTitle("Casts")
 
@@ -198,16 +206,5 @@ struct MovieDataCell: View {
       TextSubtitle(value)
         .fixedSize(horizontal: false, vertical: true)
     }
-  }
-}
-
-struct TrailerView: View {
-  let videoKey: String
-
-  var body: some View {
-    YouTubePlayer(videoKey: videoKey)
-      .id(videoKey)
-      .aspectRatio(16 / 9, contentMode: .fit)
-      .frame(maxWidth: .infinity)
   }
 }
