@@ -24,9 +24,13 @@ public struct GenreView: View {
         content: {
           ScrollView {
             LazyVGrid(columns: columns, spacing: 16) {
-              ForEach(presenter.genresState.result ?? [], id: \.id) { genre in
+              let genres = presenter.genresState.result ?? []
+              ForEach(Array(genres.enumerated()), id: \.element.id) { index, genre in
                 presenter.navigationLinkBuilder(genre: genre, content: {
                   GenreCell(genre: genre)
+                    .staggeredAppear(index: index + 1)
+                    .scrollDepthEffect()
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
                 })
                 .buttonStyle(.plain)
               }
